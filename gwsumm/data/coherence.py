@@ -269,8 +269,18 @@ def _get_coherence_spectrogram(channel_pair, segments, config=None,
                                                    **spec_fftparams)
 
                     if filter_:
-                        specgram = (specgram**(1/2.)).filter(*filter_,
-                                                             inplace=True) ** 2
+                        # TODO: gwpy3 versus gwpy4 API change. Can remove this
+                        #  once gwpy3 is no longer supported
+                        try:
+                            specgram = (specgram**(1/2.)).filter(
+                                *filter_,
+                                inplace=True,
+                            ) ** 2
+                        except TypeError:
+                            specgram = (specgram ** (1/2.)).filter(
+                                filter_,
+                                inplace=True,
+                            ) ** 2
                     add_coherence_component_spectrogram(specgram, key=ckey)
 
                     vprint('.')

@@ -68,13 +68,15 @@ class SummaryState(DataQualityFlag):
     key : `str`, optional
         registry key for this state, defaults to :attr:`~SummaryState.name`
     filename : `str`, optional
+    dtype : `str`, optional
+        Cast queried data into specific data type
     host : `str`, optional
     """
     MATH_DEFINITION = re.compile(r'(%s)' % '|'.join(MATHOPS.keys()))
 
     def __init__(self, name, known=SegmentList(), active=SegmentList(),
                  description=None, definition=None, hours=None, key=None,
-                 filename=None, host=None):
+                 filename=None, dtype=None, host=None):
         """Initialise a new `SummaryState`
         """
         # allow users to specify known as (start, end)
@@ -97,6 +99,7 @@ class SummaryState(DataQualityFlag):
         else:
             self.ready = False
         self.filename = filename
+        self.dtype = dtype
 
     @property
     def name(self):
@@ -266,7 +269,9 @@ class SummaryState(DataQualityFlag):
                 (op == '!=' and thresh == 0.)
         ):
             kwargs.setdefault('pad', 0.)
-        data = get_timeseries(channel, self.known, config=config, **kwargs)
+        data = get_timeseries(
+            channel, self.known, config=config, dtype=self.dtype, **kwargs
+        )
         for ts in data:
             if isinstance(thresh, (float, int)) and ts.unit is not None:
                 thresh *= ts.unit
@@ -307,7 +312,11 @@ class SummaryState(DataQualityFlag):
         elif self.definition and match is not None:
             channel, thresh = self.definition.split(match.groups()[0])
             channel = channel.rstrip()
-            thresh = float(thresh.strip())
+            # Cast threshold to int or float depending on state dtype
+            if self.dtype and self.dtype.startswith('int'):
+                thresh = int(thresh.strip())
+            else:
+                thresh = float(thresh.strip())
             self._fetch_data(channel, thresh, match.groups()[0], config=config,
                              cache=datacache, nproc=nproc, nds=nds,
                              datafind_error=datafind_error, **kwargs)

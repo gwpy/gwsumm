@@ -587,7 +587,12 @@ class SpectrumDataPlot(DataPlot):
             refspec = io.read_frequencyseries(source)
             refparams.setdefault('zorder', -len(refs) + 1)
             if 'filter' in refparams:
-                refspec = refspec.filter(*refparams.pop('filter'))
+                # TODO: gwpy3 versus gwpy4 API changed. Once gwpy3 is no
+                #  longer supported, can remove this try-except block
+                try:
+                    refspec = refspec.filter(*refparams.pop('filter'))
+                except TypeError:
+                    refspec = refspec.filter(refparams.pop('filter'))
             if 'scale' in refparams:
                 refspec *= refparams.pop('scale', 1)
             if 'label' in refparams:
@@ -1001,7 +1006,12 @@ class SpectralVarianceDataPlot(SpectrumDataPlot):
         for source, refparams in refs.items():
             refspec = io.read_frequencyseries(source)
             if 'filter' in refparams:
-                refspec = refspec.filter(*refparams.pop('filter'))
+                # TODO: gwpy3 versus gwpy4 API changed. Once gwpy3 is no
+                #  longer supported, can remove this try-except block
+                try:
+                    refspec = refspec.filter(*refparams.pop('filter'))
+                except TypeError:
+                    refspec = refspec.filter(refparams.pop('filter'))
             if 'scale' in refparams:
                 refspec *= refparams.pop('scale', 1)
             ax.plot(refspec, **refparams)

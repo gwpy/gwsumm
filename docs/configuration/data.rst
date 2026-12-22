@@ -273,7 +273,7 @@ example:
 This section has configured the ``L1:LDAS-STRAIN`` channel to be read from
 a specific frame file type and resampled to a given rate, with a specific unit.
 
-Similary, groups of channels can be configured together in any section whose
+Similarly, groups of channels can be configured together in any section whose
 name starts with ``channels-`` and that contains the ``channels`` option:
 
 .. code-block:: ini

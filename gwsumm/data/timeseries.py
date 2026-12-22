@@ -498,7 +498,7 @@ def get_timeseries_dict(channels, segments, config=GWSummConfigParser(),
 def _get_timeseries_dict(channels, segments, config=None,
                          cache=None, query=True, nds=None, frametype=None,
                          nproc=1, return_=True, statevector=False,
-                         archive=True, datafind_error='raise', dtype=None,
+                         datafind_error='raise', dtype=None,
                          **ioargs):
     """Internal method to retrieve the data for a set of like-typed
     channels using the :meth:`TimeSeriesDict.read` accessor.
@@ -898,7 +898,7 @@ def resample_timeseries_dict(tsd, nproc=1, **sampling_dict):
 
 
 def filter_timeseries(ts, filt):
-    """Filter a `TimeSeris` using a function or a ZPK definition.
+    """Filter a `TimeSeries` using a function or a ZPK definition.
     """
     # filter with function
     if callable(filt):
@@ -913,4 +913,13 @@ def filter_timeseries(ts, filt):
 
     # filter with gain
     else:
-        return ts.filter(*filt)
+        # TODO: gwpy filter API changed so when we no longer support gwpy3,
+        #  we should change this below
+        try:
+            # gwpy-3 assumes two inputs *filt and **kwargs
+            # filtfilt=False is the default for gwpy-3
+            return ts.filter(*filt, filtfilt=False)
+        except TypeError:
+            # gwpy-4 one positional argument and all others keyword
+            # filtfilt default changed from False to True
+            return ts.filter(filt, filtfilt=False)

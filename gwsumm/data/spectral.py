@@ -197,11 +197,24 @@ def _get_spectrogram(channel, segments, config=None, cache=None,
                     fftparams['method'] not in ['rayleigh']):
                 specgram = apply_transfer_function_series(specgram, filter_)
             elif filter_ and fftparams['method'] not in ['rayleigh']:
+                # TODO: python IDE claims this code is unreachable, but I see
+                #  it reached in gwsumm runs, so it must be reachable. Need
+                #  to figure out why
                 # manually setting x0 is a hack against precision error
                 # somewhere inside the **(1/2.) operation (Quantity)
                 x0 = specgram.x0.value
-                specgram = (specgram ** (1/2.)).filter(*filter_,
-                                                       inplace=True) ** 2
+                # TODO: gwpy3 API is different than gwpy4, so as long as gwpy3
+                #  is supported, we have to have this try-except block
+                try:
+                    specgram = (specgram ** (1/2.)).filter(
+                        *filter_,
+                        inplace=True,
+                    ) ** 2
+                except TypeError:
+                    specgram = (specgram ** (1/2.)).filter(
+                        filter_,
+                        inplace=True,
+                    ) ** 2
                 specgram.x0 = x0
             if specgram.unit is None:
                 specgram._unit = channel.unit

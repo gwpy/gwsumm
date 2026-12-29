@@ -286,6 +286,8 @@ class SimpleTimeVolumeDataPlot(get_plot('segments')):
         for i in empty[::-1]:
             allsegments.pop(i)
             allranges.pop(i)
+        if not allranges:
+            return TimeSeries([], unit='Mpc^3 kyr')
         # find the earliest time we have any data
         min_x0 = min([r.x0.value for r in allranges])
         for i, r in enumerate(allranges):

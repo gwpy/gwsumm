@@ -28,7 +28,8 @@ from configparser import ConfigParser
 from gwpy.detector import ChannelList
 from gwpy.plot import Plot
 from gwpy.plot.tex import has_tex
-from gwpy.segments import Segment
+from gwpy.segments import Segment, SegmentList
+from gwpy.timeseries import TimeSeries
 
 from .. import plot as gwsumm_plot
 from ..channels import get_channel
@@ -345,3 +346,16 @@ class TestDataPlot(TestSummaryPlot):
             'grid': False,
         })
         assert ax.get_xlim() == (10, 20)
+
+
+def test_combined_time_volume_empty_ranges():
+    plot = gwsumm_plot.get_plot('time-volume')(
+        ['X1:RANGE', 'X1:OBSERVE:1', 'Y1:RANGE', 'Y1:OBSERVE:1'], 0, 100)
+    segments = [SegmentList(), SegmentList()]
+    ranges = [TimeSeries([], unit='Mpc'), TimeSeries([], unit='Mpc')]
+
+    combined = plot.combined_time_volume(segments, ranges)
+
+    assert isinstance(combined, TimeSeries)
+    assert combined.size == 0
+    assert combined.unit == 'Mpc^3 kyr'
